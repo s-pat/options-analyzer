@@ -49,6 +49,7 @@ func main() {
 	backtestSvc := services.NewBacktestService(yahooClient)
 	todaySvc := services.NewTodayService(optionsSvc, sp500Svc)
 	newsSvc := services.NewNewsService(yahooClient)
+	macroSvc := services.NewMacroService(yahooClient)
 
 	// Initialize handlers
 	marketH := handlers.NewMarketHandler(yahooClient)
@@ -57,6 +58,7 @@ func main() {
 	backtestH := handlers.NewBacktestHandler(backtestSvc)
 	todayH := handlers.NewTodayHandler(todaySvc)
 	newsH := handlers.NewNewsHandler(newsSvc)
+	macroH := handlers.NewMacroHandler(macroSvc)
 
 	// Pre-warm both hot endpoints on startup so the first user after a deploy
 	// hits warm caches. Google OAuth + Clerk callbacks take ~5s, giving the
@@ -115,6 +117,8 @@ func main() {
 
 		v1.GET("/options/recommendations", optionsH.GetRecommendations)
 		v1.GET("/options/today", todayH.GetOpportunities)
+
+		v1.GET("/macro/overview", macroH.GetOverview)
 
 		v1.POST("/backtest", backtestH.RunBacktest)
 	}

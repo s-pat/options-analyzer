@@ -242,6 +242,44 @@ type Greeks struct {
 	Vega  float64
 }
 
+// MacroIndicator is a single macro market variable (VIX, bonds, gold, dollar, equities)
+type MacroIndicator struct {
+	Symbol        string  `json:"symbol"`
+	Name          string  `json:"name"`
+	Price         float64 `json:"price"`
+	Change        float64 `json:"change"`
+	ChangePercent float64 `json:"changePercent"`
+	Level         string  `json:"level"`       // e.g. "Low", "Elevated", "Crisis"
+	Signal        string  `json:"signal"`      // "bullish" | "bearish" | "neutral"
+	Implication   string  `json:"implication"` // plain English for options buyers
+}
+
+// MacroEvent is an upcoming economic calendar event
+type MacroEvent struct {
+	Date        string `json:"date"`
+	Event       string `json:"event"`
+	Impact      string `json:"impact"`      // "high" | "medium" | "low"
+	Description string `json:"description"` // one-line context for options buyers
+	DaysUntil   int    `json:"daysUntil"`
+}
+
+// MacroEnvironment is the full macro overview response
+type MacroEnvironment struct {
+	GeneratedAt        time.Time        `json:"generatedAt"`
+	EnvironmentScore   int              `json:"environmentScore"`   // 0–100
+	EnvironmentLabel   string           `json:"environmentLabel"`   // "Favorable" | "Neutral" | "Caution" | "Unfavorable"
+	EnvironmentSummary string           `json:"environmentSummary"` // one-sentence plain-English
+	VIX                MacroIndicator   `json:"vix"`
+	Bonds              MacroIndicator   `json:"bonds"`    // TLT — long-term treasuries
+	Gold               MacroIndicator   `json:"gold"`     // GLD — safe-haven signal
+	Dollar             MacroIndicator   `json:"dollar"`   // UUP — USD index proxy
+	Equities           MacroIndicator   `json:"equities"` // SPY — broad equity trend
+	RiskSentiment      string           `json:"riskSentiment"`  // "risk-on" | "risk-off" | "mixed"
+	OptionsAdvice      []string         `json:"optionsAdvice"`  // 3–4 actionable bullets
+	KeyRisks           []string         `json:"keyRisks"`       // 2–3 key risk bullets
+	UpcomingEvents     []MacroEvent     `json:"upcomingEvents"` // next 60 days
+}
+
 // NewsSentiment classifies the market sentiment of a news item
 type NewsSentiment = string
 

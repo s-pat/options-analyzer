@@ -1,6 +1,7 @@
 import useSWR from 'swr';
 import {
   getMarketOverview,
+  getMacroOverview,
   getStocks,
   getStock,
   getStockHistory,
@@ -32,6 +33,15 @@ export function useMarketOverview() {
   return useSWR('market/overview', getMarketOverview, {
     refreshInterval: networkRefreshInterval(REFRESH_INTERVAL),
     dedupingInterval: DEDUP_INTERVAL,
+  });
+}
+
+export function useMacroOverview() {
+  return useSWR('macro/overview', getMacroOverview, {
+    // Macro indicators don't need sub-30s refresh — 2 min is fine
+    refreshInterval: networkRefreshInterval(2 * 60_000),
+    dedupingInterval: DEDUP_INTERVAL,
+    keepPreviousData: true,
   });
 }
 

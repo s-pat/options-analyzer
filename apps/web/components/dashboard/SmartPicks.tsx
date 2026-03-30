@@ -9,11 +9,13 @@ import {
   ShieldCheck,
   Zap,
   ChevronRight,
+  Globe,
+  AlertTriangle,
 } from 'lucide-react';
-import { useRecommendations } from '@/hooks/useMarketData';
+import { useRecommendations, useMacroOverview } from '@/hooks/useMarketData';
 import { StockLoader } from '@/components/ui/StockLoader';
 import { cn } from '@/lib/utils';
-import type { OptionRecommendation } from '@/lib/types';
+import type { OptionRecommendation, MacroEnvironment } from '@/lib/types';
 
 // ─── Verdict helpers ──────────────────────────────────────────────────────────
 
@@ -212,10 +214,52 @@ function PickSkeleton() {
   );
 }
 
+// ─── Macro environment banner ─────────────────────────────────────────────────
+
+const MACRO_BANNER = {
+  Favorable:   { bg: 'bg-green-500/[0.05] border-green-500/[0.15]',  dot: 'bg-green-400', text: 'text-green-400/80' },
+  Neutral:     { bg: 'bg-blue-500/[0.04] border-blue-500/[0.12]',    dot: 'bg-blue-400',  text: 'text-blue-400/80'  },
+  Caution:     { bg: 'bg-yellow-500/[0.04] border-yellow-500/[0.15]', dot: 'bg-yellow-400', text: 'text-yellow-400/80' },
+  Unfavorable: { bg: 'bg-red-500/[0.04] border-red-500/[0.12]',      dot: 'bg-red-400',   text: 'text-red-400/80'  },
+} as const;
+
+function MacroBanner({ macro }: { macro: MacroEnvironment }) {
+  const styles = MACRO_BANNER[macro.environmentLabel] ?? MACRO_BANNER.Neutral;
+  const isWarning = macro.environmentLabel === 'Caution' || macro.environmentLabel === 'Unfavorable';
+
+  return (
+    <Link
+      href="/macro"
+      className={cn(
+        'flex items-center gap-3 rounded-xl border px-4 py-2.5',
+        'hover:opacity-80 transition-opacity',
+        styles.bg,
+      )}
+    >
+      <Globe className={cn('h-3.5 w-3.5 shrink-0', styles.text)} />
+      <div className="flex-1 min-w-0">
+        <span className={cn('text-[11px] font-medium', styles.text)}>
+          Macro: {macro.environmentLabel}
+        </span>
+        <span className="text-[11px] text-white/30 ml-2 hidden sm:inline">
+          {macro.environmentSummary}
+        </span>
+      </div>
+      {isWarning && <AlertTriangle className="h-3 w-3 text-yellow-400/60 shrink-0" />}
+      <div className="flex items-center gap-1.5 text-[10px] text-white/25 shrink-0">
+        <div className={cn('w-1.5 h-1.5 rounded-full', styles.dot)} />
+        VIX {macro.vix.price.toFixed(1)} · {macro.riskSentiment}
+        <ChevronRight className="h-3 w-3 ml-0.5" />
+      </div>
+    </Link>
+  );
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export function SmartPicks() {
   const { data, isLoading, error } = useRecommendations(20);
+  const { data: macroData } = useMacroOverview();
 
   const picks = (data?.recommendations ?? [])
     .filter((r) => r.score >= 60)
@@ -238,6 +282,9 @@ export function SmartPicks() {
           <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
+
+      {/* Macro environment banner */}
+      {macroData && <MacroBanner macro={macroData} />}
 
       {/* Loading */}
       {isLoading && (

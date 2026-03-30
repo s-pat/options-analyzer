@@ -175,6 +175,43 @@ export interface StockNews {
   updatedAt: string;
 }
 
+// ── Macro analytics types ─────────────────────────────────────────────────────
+
+export interface MacroIndicator {
+  symbol: string;
+  name: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  level: string;        // e.g. "Low", "Elevated", "Crisis"
+  signal: 'bullish' | 'bearish' | 'neutral';
+  implication: string;  // plain English for options buyers
+}
+
+export interface MacroEvent {
+  date: string;         // YYYY-MM-DD
+  event: string;
+  impact: 'high' | 'medium' | 'low';
+  description: string;
+  daysUntil: number;
+}
+
+export interface MacroEnvironment {
+  generatedAt: string;
+  environmentScore: number;  // 0–100
+  environmentLabel: 'Favorable' | 'Neutral' | 'Caution' | 'Unfavorable';
+  environmentSummary: string;
+  vix: MacroIndicator;
+  bonds: MacroIndicator;
+  gold: MacroIndicator;
+  dollar: MacroIndicator;
+  equities: MacroIndicator;
+  riskSentiment: 'risk-on' | 'risk-off' | 'mixed';
+  optionsAdvice: string[];
+  keyRisks: string[];
+  upcomingEvents: MacroEvent[];
+}
+
 export interface BacktestRequest {
   symbol: string;
   type: 'call' | 'put';

@@ -1,6 +1,7 @@
 import type {
   BacktestRequest,
   BacktestResult,
+  MacroEnvironment,
   MarketOverview,
   OptionsChain,
   OptionsFilter,
@@ -43,6 +44,10 @@ async function fetchJSON<T>(path: string, options?: RequestInit & { timeoutMs?: 
 // Market
 export const getMarketOverview = () =>
   fetchJSON<MarketOverview>('/market/overview');
+
+// Macro environment
+export const getMacroOverview = () =>
+  fetchJSON<MacroEnvironment>('/macro/overview');
 
 // Stocks
 export const getStocks = () =>
