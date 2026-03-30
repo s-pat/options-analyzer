@@ -15,6 +15,11 @@ const SectorHeatmap = dynamic(
   { loading: () => skeleton("h-64") },
 );
 
+const SmartPicks = dynamic(
+  () => import("@/components/dashboard/SmartPicks").then((m) => m.SmartPicks),
+  { loading: () => skeleton("h-80") },
+);
+
 const TopOptions = dynamic(
   () => import("@/components/dashboard/TopOptions").then((m) => m.TopOptions),
   { loading: () => skeleton("h-96") },
@@ -27,6 +32,7 @@ export default function DashboardPage() {
       <div className="flex-1 p-4 sm:p-6 space-y-6 overflow-x-hidden min-w-0">
         <MarketOverview />
         <SectorHeatmap />
+        <SmartPicks />
         <TopOptions />
       </div>
     </>
