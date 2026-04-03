@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { UserButton } from '@clerk/nextjs';
-import { BarChart3, TrendingUp, Search, FlaskConical, Activity, Zap, BookOpen, Target } from 'lucide-react';
+import { BarChart3, TrendingUp, Search, FlaskConical, Activity, Zap, BookOpen, Target, LibraryBig } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -14,6 +14,7 @@ const navItems = [
   { href: '/backtest',   label: 'Backtest',     icon: FlaskConical },
   { href: '/learn',      label: 'Learn Options', icon: BookOpen },
   { href: '/strategies', label: 'Strategies',   icon: Target },
+  { href: '/principles', label: 'McMillan',      icon: LibraryBig },
 ];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
